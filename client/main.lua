@@ -7,6 +7,8 @@ local currentGear = {
 }
 
 local oxygenLevel = 0
+local breathIntervalMs = 2000
+local breathSoundId
 
 local function enableScuba()
     SetEnableScuba(cache.ped, true)
@@ -94,7 +96,6 @@ local function takeOffSuit()
         currentGear.enabled = false
         deleteGear()
         exports.qbx_core:Notify(locale('success.took_out'))
-        -- Stop breathing suit audio
     end
 end
 
@@ -118,16 +119,56 @@ local function startOxygenLevelDecrementerThread()
         while currentGear.enabled do
             if IsPedSwimmingUnderWater(cache.ped) and oxygenLevel > 0 then
                 oxygenLevel -= config.decayRate
-                if oxygenLevel % 10 == 0 and oxygenLevel ~= config.startingOxygenLevel then
-                    -- Initiate breathing suit audio
-                end
                 if oxygenLevel == 0 then
                     disableScuba()
-                    -- Stop breathing suit audio
                 end
             end
             Wait(1000)
         end
+    end)
+end
+
+local function stopBreathing()
+    if not breathSoundId then return end
+    StopSound(breathSoundId)
+    ReleaseSoundId(breathSoundId)
+    breathSoundId = nil
+end
+
+local function isBreathingUnderwater()
+    if oxygenLevel <= 0 or not IsPedSwimmingUnderWater(cache.ped) or IsEntityDead(cache.ped) then return false end
+
+    local metadata = LocalPlayer.state.isLoggedIn and QBX.PlayerData.metadata
+    return metadata and not metadata.isdead and not metadata.inlaststand
+end
+
+local function startBreathingThread()
+    if not config.breathingSound then return end
+
+    CreateThread(function()
+        local inhale = true
+        local nextBreath = 0
+
+        -- The game already plays these sounds for peds dressed in a scuba mask
+        SetAudioFlag('SuppressPlayerScubaBreathing', true)
+
+        while currentGear.enabled do
+            local now = GetGameTimer()
+            if not isBreathingUnderwater() then
+                stopBreathing()
+                inhale = true
+                nextBreath = now + breathIntervalMs
+            elseif now >= nextBreath and (not breathSoundId or HasSoundFinished(breathSoundId)) then
+                breathSoundId = breathSoundId or GetSoundId()
+                PlaySoundFromEntity(breathSoundId, inhale and 'SCUBA_BREATHE_IN' or 'SCUBA_BREATHE_OUT', cache.ped, nil, false, 0)
+                inhale = not inhale
+                nextBreath = now + breathIntervalMs
+            end
+            Wait(200)
+        end
+
+        stopBreathing()
+        SetAudioFlag('SuppressPlayerScubaBreathing', false)
     end)
 end
 
@@ -157,7 +198,7 @@ local function putOnSuit()
         attachGear()
         enableScuba()
         currentGear.enabled = true
-        -- Initiate breathing suit audio
+        startBreathingThread()
         startOxygenLevelDecrementerThread()
         startOxygenLevelDrawTextThread()
     end
@@ -169,4 +210,10 @@ RegisterNetEvent('qbx_divegear:client:useGear', function()
     else
         putOnSuit()
     end
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= cache.resource then return end
+    stopBreathing()
+    SetAudioFlag('SuppressPlayerScubaBreathing', false)
 end)
