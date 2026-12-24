@@ -14,7 +14,10 @@ shared_scripts {
 
 server_script 'server/main.lua'
 
-client_script 'client/main.lua'
+client_scripts {
+    '@qbx_core/modules/playerdata.lua',
+    'client/main.lua',
+}
 
 files {
     'config/client.lua',
