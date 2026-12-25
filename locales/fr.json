@@ -1,16 +1,16 @@
 {
     "error": {
-        "not_standing_up": "Dalış teçhizatını takmak için ayağa kalkman gerekiyor",
-        "need_otube": "You need to refill your oxygen! Get a replacement air supply!",
-        "underwater": "You cannot do this underwater..."
+        "not_standing_up": "Vous devez être sur la terre ferme pour mettre cet équipement...",
+        "need_otube": "Vous n'avez plus assez d'oxygène ! Procurez-vous une nouvelle réserve d'air !",
+        "underwater": "Vous ne pouvez pas faire cela sous l'eau..."
     },
     "success": {
-        "took_out": "Dalgıç giysini çıkardın",
-        "tube_filled": "You've successfully refilled your air tank!"
+        "took_out": "Vous avez retiré votre équipement !",
+        "tube_filled": "Vous avez rempli votre bouteille d'air !"
     },
     "info": {
-        "put_suit": "Dalış kıyafeti giy",
-        "pullout_suit": "Dalgıç kıyafeti çıkarılıyor..",
-        "filling_air": "Filling air..."
+        "put_suit": "Vous enfilez votre combinaison de plongée...",
+        "pullout_suit": "Vous retirez votre combinaison de plongée...",
+        "filling_air": "Remplissage d'air..."
     }
 }

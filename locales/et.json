@@ -1,16 +1,16 @@
 {
     "error": {
         "not_standing_up": "Sukeldumisvarustuse selga panemiseks peate püsti seisma",
-        "need_otube": "You need to refill your oxygen! Get a replacement air supply!",
-        "underwater": "You cannot do this underwater..."
+        "need_otube": "Teil on vaja hapnikku juurde! Hankige uus õhuballoon!",
+        "underwater": "Seda ei saa vee all teha..."
     },
     "success": {
         "took_out": "Sa võtsid sukeldumisülikonna seljast",
-        "tube_filled": "You've successfully refilled your air tank!"
+        "tube_filled": "Õhuballoon on edukalt täidetud!"
     },
     "info": {
         "put_suit": "Pane selga sukeldumisvarustust",
         "pullout_suit": "Võta välja sukeldumisvarustus..",
-        "filling_air": "Filling air..."
+        "filling_air": "Õhuballooni täitmine..."
     }
 }

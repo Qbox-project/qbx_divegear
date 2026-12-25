@@ -1,16 +1,16 @@
 {
     "error": {
         "not_standing_up": "Þú þarft að standa upp til að setja á þig köfunarbúnaðinn",
-        "need_otube": "You need to refill your oxygen! Get a replacement air supply!",
-        "underwater": "You cannot do this underwater..."
+        "need_otube": "Þú þarft að fylla á súrefnið! Náðu þér í nýjar loftbirgðir!",
+        "underwater": "Þú getur ekki gert þetta neðansjávar..."
     },
     "success": {
         "took_out": "Þú tókst blautbúninginn þinn af þér",
-        "tube_filled": "You've successfully refilled your air tank!"
+        "tube_filled": "Þú fylltir á loftkútinn þinn!"
     },
     "info": {
         "put_suit": "Farðu í köfunargalla",
         "pullout_suit": "Dragðu fram köfunargalla..",
-        "filling_air": "Filling air..."
+        "filling_air": "Fylli á loftkútinn..."
     }
 }
