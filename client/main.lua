@@ -107,9 +107,9 @@ local function takeOffSuit()
     end
 end
 
-local function startOxygenLevelDrawTextThread()
+local function startOxygenLevelDrawTextThread(session)
     CreateThread(function()
-        while currentGear.enabled do
+        while session == gearSession do
             if IsPedSwimmingUnderWater(cache.ped) then
                 qbx.drawText2d({
                     text = oxygenLevel..'⏱',
@@ -127,9 +127,9 @@ local function isDown()
     return IsEntityDead(cache.ped) or metadata?.isdead or metadata?.inlaststand
 end
 
-local function startOxygenLevelDecrementerThread()
+local function startOxygenLevelDecrementerThread(session)
     CreateThread(function()
-        while currentGear.enabled do
+        while session == gearSession do
             if isDown() then
                 removeGear()
                 return
@@ -159,7 +159,7 @@ local function isBreathingUnderwater()
     return LocalPlayer.state.isLoggedIn and QBX.PlayerData.metadata and not isDown()
 end
 
-local function startBreathingThread()
+local function startBreathingThread(session)
     if not config.breathingSound then return end
 
     CreateThread(function()
@@ -169,7 +169,7 @@ local function startBreathingThread()
         -- The game already plays these sounds for peds dressed in a scuba mask
         SetAudioFlag('SuppressPlayerScubaBreathing', true)
 
-        while currentGear.enabled do
+        while session == gearSession do
             local now = GetGameTimer()
             if not isBreathingUnderwater() then
                 stopBreathing()
@@ -184,6 +184,7 @@ local function startBreathingThread()
             Wait(200)
         end
 
+        if currentGear.enabled then return end
         stopBreathing()
         SetAudioFlag('SuppressPlayerScubaBreathing', false)
     end)
@@ -223,13 +224,16 @@ local function putOnSuit()
 
         enableScuba()
         currentGear.enabled = true
-        startBreathingThread()
-        startOxygenLevelDecrementerThread()
-        startOxygenLevelDrawTextThread()
+        gearSession += 1
+        startBreathingThread(gearSession)
+        startOxygenLevelDecrementerThread(gearSession)
+        startOxygenLevelDrawTextThread(gearSession)
     end
 end
 
 RegisterNetEvent('qbx_divegear:client:useGear', function()
+    if lib.progressActive() then return end
+
     if currentGear.enabled then
         takeOffSuit()
     else
