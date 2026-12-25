@@ -6,6 +6,7 @@ local currentGear = {
     enabled = false
 }
 
+local gearSession = 0
 local oxygenLevel = 0
 local breathIntervalMs = 2000
 local breathSoundId
@@ -79,6 +80,16 @@ local function attachGear()
     SetModelAsNoLongerNeeded(tankModel)
 end
 
+local function removeGear()
+    gearSession += 1
+    if not currentGear.enabled then return end
+
+    currentGear.enabled = false
+    SetEnableScuba(cache.ped, false)
+    SetPedMaxTimeUnderwater(cache.ped, 50.00)
+    deleteGear()
+end
+
 local function takeOffSuit()
     if lib.progressBar({
         duration = config.takeOffSuitTimeMs,
@@ -90,11 +101,8 @@ local function takeOffSuit()
             clip = 'try_shirt_positive_d',
             blendIn = 8.0
         }
-    }) then
-        SetEnableScuba(cache.ped, false)
-        SetPedMaxTimeUnderwater(cache.ped, 50.00)
-        currentGear.enabled = false
-        deleteGear()
+    }) and currentGear.enabled then
+        removeGear()
         exports.qbx_core:Notify(locale('success.took_out'))
     end
 end
@@ -114,9 +122,19 @@ local function startOxygenLevelDrawTextThread()
     end)
 end
 
+local function isDown()
+    local metadata = QBX.PlayerData.metadata
+    return IsEntityDead(cache.ped) or metadata?.isdead or metadata?.inlaststand
+end
+
 local function startOxygenLevelDecrementerThread()
     CreateThread(function()
         while currentGear.enabled do
+            if isDown() then
+                removeGear()
+                return
+            end
+
             if IsPedSwimmingUnderWater(cache.ped) and oxygenLevel > 0 then
                 oxygenLevel = math.max(oxygenLevel - config.decayRate, 0)
                 if oxygenLevel == 0 then
@@ -136,10 +154,9 @@ local function stopBreathing()
 end
 
 local function isBreathingUnderwater()
-    if oxygenLevel <= 0 or not IsPedSwimmingUnderWater(cache.ped) or IsEntityDead(cache.ped) then return false end
+    if oxygenLevel <= 0 or not IsPedSwimmingUnderWater(cache.ped) then return false end
 
-    local metadata = LocalPlayer.state.isLoggedIn and QBX.PlayerData.metadata
-    return metadata and not metadata.isdead and not metadata.inlaststand
+    return LocalPlayer.state.isLoggedIn and QBX.PlayerData.metadata and not isDown()
 end
 
 local function startBreathingThread()
@@ -183,6 +200,8 @@ local function putOnSuit()
         return
     end
 
+    local session = gearSession
+
     if lib.progressBar({
         duration = config.putOnSuitTimeMs,
         label = locale('info.put_suit'),
@@ -193,9 +212,15 @@ local function putOnSuit()
             clip = 'try_shirt_positive_d',
             blendIn = 8.0
         }
-    }) then
+    }) and session == gearSession then
         deleteGear()
         attachGear()
+
+        if session ~= gearSession then
+            deleteGear()
+            return
+        end
+
         enableScuba()
         currentGear.enabled = true
         startBreathingThread()
@@ -212,8 +237,11 @@ RegisterNetEvent('qbx_divegear:client:useGear', function()
     end
 end)
 
+RegisterNetEvent('QBCore:Client:OnPlayerUnload', removeGear)
+
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= cache.resource then return end
+    removeGear()
     stopBreathing()
     SetAudioFlag('SuppressPlayerScubaBreathing', false)
 end)
