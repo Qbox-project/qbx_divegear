@@ -8,6 +8,8 @@ local currentGear = {
 
 local gearSession = 0
 local oxygenLevel = 0
+local oxygenLevels = {}
+local oxygenOwner = QBX.PlayerData.citizenid
 local breathIntervalMs = 2000
 local breathSoundId
 
@@ -242,6 +244,12 @@ RegisterNetEvent('qbx_divegear:client:useGear', function()
 end)
 
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', removeGear)
+
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    if oxygenOwner then oxygenLevels[oxygenOwner] = oxygenLevel end
+    oxygenOwner = QBX.PlayerData.citizenid
+    oxygenLevel = oxygenLevels[oxygenOwner] or 0
+end)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= cache.resource then return end
