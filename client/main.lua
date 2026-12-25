@@ -68,6 +68,7 @@ local function attachGear()
     local tankModel = `p_s_scuba_tank_s`
     lib.requestModel(maskModel)
     lib.requestModel(tankModel)
+    deleteGear()
 
     currentGear.tank = CreateObject(tankModel, 1.0, 1.0, 1.0, true, true, false)
     SetEntityCollision(currentGear.tank, false, false) --- Disable collision for the tank so it doesn't block bullets
@@ -126,7 +127,8 @@ end
 
 local function isDown()
     local metadata = QBX.PlayerData.metadata
-    return IsEntityDead(cache.ped) or metadata?.isdead or metadata?.inlaststand
+    -- A missing ped counts as dead, and cache.ped points to one for a moment after a model change
+    return (DoesEntityExist(cache.ped) and IsEntityDead(cache.ped)) or metadata?.isdead or metadata?.inlaststand
 end
 
 local function startOxygenLevelDecrementerThread(session)
@@ -216,7 +218,6 @@ local function putOnSuit()
             blendIn = 8.0
         }
     }) and session == gearSession then
-        deleteGear()
         attachGear()
 
         if session ~= gearSession then
@@ -240,6 +241,25 @@ RegisterNetEvent('qbx_divegear:client:useGear', function()
         takeOffSuit()
     else
         putOnSuit()
+    end
+end)
+
+lib.onCache('ped', function()
+    if not currentGear.enabled then return end
+
+    local session = gearSession
+    Wait(0) -- cache.ped still holds the old ped during this event
+    attachGear()
+
+    if session ~= gearSession then
+        deleteGear()
+        return
+    end
+
+    if oxygenLevel > 0 then
+        enableScuba()
+    else
+        disableScuba()
     end
 end)
 
