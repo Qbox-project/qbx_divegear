@@ -118,7 +118,7 @@ local function startOxygenLevelDecrementerThread()
     CreateThread(function()
         while currentGear.enabled do
             if IsPedSwimmingUnderWater(cache.ped) and oxygenLevel > 0 then
-                oxygenLevel -= config.decayRate
+                oxygenLevel = math.max(oxygenLevel - config.decayRate, 0)
                 if oxygenLevel == 0 then
                     disableScuba()
                 end
