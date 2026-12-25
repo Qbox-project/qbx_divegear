@@ -1,16 +1,16 @@
 {
     "error": {
         "not_standing_up": "Devi essere in piedi per indossare l'attrezzatura subacquea",
-        "need_otube": "You need to refill your oxygen! Get a replacement air supply!",
-        "underwater": "You cannot do this underwater..."
+        "need_otube": "Devi fare rifornimento di ossigeno! Procurati una nuova riserva d'aria!",
+        "underwater": "Non puoi farlo sott'acqua..."
     },
     "success": {
         "took_out": "Ti sei tolto la muta da sub",
-        "tube_filled": "You've successfully refilled your air tank!"
+        "tube_filled": "Hai ricaricato la bombola d'aria!"
     },
     "info": {
         "put_suit": "Indossando muta da sub..",
         "pullout_suit": "Rimuovendo muta da sub..",
-        "filling_air": "Filling air..."
+        "filling_air": "Ricaricando l'aria..."
     }
 }
